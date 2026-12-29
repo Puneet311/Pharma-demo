@@ -1,0 +1,135 @@
+<div class="flex flex-col max-h-[90vh] print:max-h-none print:h-auto text-slate-800 font-sans">
+  <!-- 1. Dialog Header (Hidden during print) -->
+  <header
+    class="no-print print:hidden flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-slate-50 rounded-t-xl"
+  >
+    <div class="flex items-center gap-2 text-teal-900">
+      <mat-icon class="text-teal-700" aria-hidden="true">qr_code_2</mat-icon>
+      <h2 class="text-lg font-bold m-0 leading-tight">
+        Counter QR Code Standee
+      </h2>
+    </div>
+    <button
+      mat-icon-button
+      mat-dialog-close
+      aria-label="Close QR standee dialog"
+      class="min-h-[44px] min-w-[44px]"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <!-- Modal Body Scrollable Preview Area -->
+  <div class="flex-1 overflow-y-auto print:overflow-visible print:p-0 print:bg-white flex justify-center">
+    <!-- 2. Printable Standee Preview Card -->
+    <article
+      id="printable-standee"
+      class="bg-white border-2 border-teal-800 rounded-2xl shadow-md p-6 sm:p-8 max-w-md w-full flex flex-col items-center text-center space-y-4 print:shadow-none print:border-teal-800 print:break-inside-avoid"
+    >
+      <!-- Top Banner Strip -->
+      <div class="w-full flex flex-col items-center gap-1.5 border-b border-slate-200 pb-4">
+        <div class="flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-teal-50 text-teal-800 border border-teal-200">
+          <mat-icon class="text-sm! w-4! h-4! leading-none" aria-hidden="true">verified</mat-icon>
+          UP FSDA Digital Presence
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug mt-1">
+          {{ data.storeName }}
+        </h1>
+        <span class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+          {{ data.storeCategory }}
+        </span>
+      </div>
+
+      <!-- Call to Action -->
+      <div class="space-y-1">
+        <p class="text-sm sm:text-base font-bold text-teal-950 leading-snug m-0">
+          Scan to View Licence, Pharmacist Details &amp; Weekly Medicine Stock
+        </p>
+        <p class="text-xs text-slate-500 m-0">
+          Scan using any smartphone camera or UPI/QR scanner
+        </p>
+      </div>
+
+      <!-- Auto-Generated QR Code Box -->
+      <div
+        class="w-64 h-64 sm:w-72 sm:h-72 p-3 rounded-xl border-2 border-slate-200 bg-white shadow-inner flex items-center justify-center relative"
+      >
+        @if (isGenerating()) {
+          <div class="flex flex-col items-center gap-2 text-slate-500">
+            <mat-spinner diameter="40"></mat-spinner>
+            <span class="text-xs font-medium">Generating QR Code...</span>
+          </div>
+        } @else if (generationError()) {
+          <div class="flex flex-col items-center gap-1 text-rose-600 p-2">
+            <mat-icon class="text-3xl! w-8! h-8!" aria-hidden="true">error</mat-icon>
+            <span class="text-xs font-medium text-center">{{ generationError() }}</span>
+          </div>
+        } @else if (qrCodeDataUrl()) {
+          <img
+            [src]="qrCodeDataUrl()"
+            [alt]="'QR Code linking to ' + data.storeName + ' digital disclosure portal'"
+            class="w-full h-full object-contain"
+          />
+        }
+      </div>
+
+      <!-- Printed Website URL for Manual Typing -->
+      <div class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex flex-col items-center gap-0.5">
+        <span class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
+          Or Visit Directly in Browser
+        </span>
+        <span class="text-xs sm:text-sm font-mono font-bold text-slate-900 break-all">
+          {{ data.websiteUrl }}
+        </span>
+      </div>
+
+      <!-- Footer Strip on Standee -->
+      <div class="w-full pt-3 border-t border-slate-200 flex flex-col items-center gap-1 text-[11px] text-slate-500">
+        @if (data.licenceNumber) {
+          <div class="font-semibold text-slate-700">
+            Drug Licence No: {{ data.licenceNumber }}
+          </div>
+        }
+        <div>
+          Public Information Disclosure • No Login Required
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- 3. Dialog Action Buttons (Hidden during print) -->
+  <footer
+    class="no-print print:hidden flex flex-col sm:flex-row items-center justify-end gap-2.5 px-5 py-3 border-t border-slate-200 bg-white rounded-b-xl"
+  >
+    <button
+      mat-button
+      mat-dialog-close
+      type="button"
+      class="min-h-[44px] w-full sm:w-auto"
+    >
+      Close
+    </button>
+
+    <button
+      mat-stroked-button
+      type="button"
+      (click)="downloadQrImage()"
+      [disabled]="isGenerating() || !qrCodeDataUrl()"
+      class="min-h-[44px] w-full sm:w-auto"
+    >
+      <mat-icon aria-hidden="true">download</mat-icon>
+      Download QR (PNG)
+    </button>
+
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      (click)="printStandee()"
+      class="min-h-[44px] w-full sm:w-auto !bg-teal-700 hover:!bg-teal-600 !text-white"
+    >
+      <mat-icon aria-hidden="true">print</mat-icon>
+      Print / Save as PDF
+    </button>
+  </footer>
+</div>

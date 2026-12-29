@@ -1,0 +1,244 @@
+<div class="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans">
+  <!-- 1. Page Header / Top Bar -->
+  <header
+    class="bg-gradient-to-br from-teal-800 via-teal-700 to-cyan-900 text-white px-4 py-6 sm:py-8 shadow-md"
+  >
+    <div class="max-w-5xl mx-auto flex flex-col gap-4">
+      <div>
+        <a
+          routerLink="/"
+          aria-label="Return to Home Page"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-teal-900/60 text-teal-100 hover:bg-teal-900/90 hover:text-white border border-teal-400/30 text-xs sm:text-sm font-semibold transition-colors min-h-[44px]"
+        >
+          <mat-icon class="text-base! w-4! h-4!" aria-hidden="true"
+            >arrow_back</mat-icon
+          >
+          Back to Portal Home
+        </a>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center gap-2">
+          <span
+            class="p-1.5 rounded-lg bg-teal-900/80 text-teal-200 border border-teal-400/30 flex items-center justify-center shrink-0"
+            aria-hidden="true"
+          >
+            <mat-icon class="text-xl! w-5! h-5!">medical_services</mat-icon>
+          </span>
+          <span
+            class="text-xs uppercase tracking-wider font-semibold text-teal-200"
+          >
+            Council Regulated Personnel
+          </span>
+        </div>
+        <h1
+          class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight"
+        >
+          Registered Pharmacist Credentials
+        </h1>
+        <p class="text-teal-100 text-xs sm:text-sm max-w-2xl font-medium">
+          Official pharmacist appointment details disclosed under UP FSDA
+          guidelines and the Pharmacy Act, 1948.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main
+    class="flex-1 max-w-5xl mx-auto w-full px-4 py-6 sm:py-8 flex flex-col gap-6"
+  >
+    <!-- 2. Multi-Shift Info Strip -->
+    @if (pharmacists().length > 1) {
+      <section
+        aria-label="Shift coverage notification"
+        class="bg-teal-50 border border-teal-200 text-teal-900 rounded-xl px-4 py-3 sm:px-5 sm:py-3.5 flex items-center gap-3 shadow-2xs"
+      >
+        <mat-icon
+          class="text-teal-700 text-2xl! w-6! h-6! shrink-0"
+          aria-hidden="true"
+          >group</mat-icon
+        >
+        <div class="text-xs sm:text-sm">
+          <span class="font-bold text-teal-950"
+            >{{ pharmacists().length }} Registered Pharmacists</span
+          >
+          appointed to provide uninterrupted, compliant multi-shift medicine
+          dispensing.
+        </div>
+      </section>
+    }
+
+    <!-- 3. Pharmacist Profile Cards -->
+    <section
+      aria-label="Appointed Pharmacist List"
+      class="grid grid-cols-1 gap-6"
+      [class.md:grid-cols-2]="pharmacists().length > 1"
+      [class.max-w-xl]="pharmacists().length === 1"
+      [class.mx-auto]="pharmacists().length === 1"
+    >
+      @for (pharmacist of pharmacists(); track pharmacist.id) {
+        <mat-card
+          class="border border-slate-200 shadow-sm hover:shadow-md transition-shadow rounded-xl overflow-hidden bg-white flex flex-col justify-between"
+        >
+          <!-- Card Header Banner -->
+          <div
+            class="bg-gradient-to-r from-teal-800 to-teal-700 px-5 py-3 text-white flex items-center justify-between"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <mat-icon
+                class="text-teal-200 text-lg! w-5! h-5! shrink-0"
+                aria-hidden="true"
+                >badge</mat-icon
+              >
+              <span
+                class="text-xs font-bold tracking-wider uppercase truncate"
+              >
+                {{ pharmacist.isPrimary ? 'Primary Pharmacist' : 'Appointed Pharmacist' }}
+              </span>
+            </div>
+            @if (pharmacist.isPrimary) {
+              <span
+                class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/40 shrink-0"
+              >
+                Lead Dispenser
+              </span>
+            }
+          </div>
+
+          <mat-card-content class="p-5 sm:p-6 flex flex-col gap-5 flex-1">
+            <!-- Photo and Identity Row -->
+            <div class="flex items-start gap-4">
+              <!-- Pharmacist Photo / Fallback Avatar -->
+              <div
+                class="w-20 h-24 sm:w-24 sm:h-28 rounded-xl border border-slate-200 bg-slate-100 overflow-hidden shrink-0 flex items-center justify-center shadow-inner relative"
+              >
+                @if (!failedPhotoIds().has(pharmacist.id)) {
+                  <img
+                    [src]="pharmacist.photoUrl"
+                    [alt]="'Passport photograph of ' + pharmacist.fullName"
+                    loading="lazy"
+                    (error)="onPhotoError(pharmacist.id)"
+                    class="w-full h-full object-cover"
+                  />
+                } @else {
+                  <div
+                    class="w-full h-full bg-teal-100/70 text-teal-800 flex flex-col items-center justify-center gap-1 p-2 text-center"
+                    aria-label="Avatar placeholder"
+                  >
+                    <mat-icon class="text-3xl! w-8! h-8!" aria-hidden="true"
+                      >person</mat-icon
+                    >
+                    <span class="text-xs font-bold tracking-tight">
+                      {{ getInitials(pharmacist.fullName) }}
+                    </span>
+                  </div>
+                }
+              </div>
+
+              <!-- Name, Qualification, and Shift Info -->
+              <div class="flex-1 min-w-0">
+                @if (pharmacist.shiftLabel) {
+                  <span
+                    class="inline-block text-[11px] font-medium text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-md mb-1 max-w-full truncate"
+                  >
+                    {{ pharmacist.shiftLabel }}
+                  </span>
+                }
+                <h2
+                  class="text-lg sm:text-xl font-bold text-slate-900 leading-snug m-0"
+                >
+                  {{ pharmacist.fullName }}
+                </h2>
+                <p
+                  class="text-xs sm:text-sm font-medium text-slate-600 mt-1 m-0"
+                >
+                  {{ pharmacist.qualification }}
+                </p>
+              </div>
+            </div>
+
+            <!-- UPPC Registration Number Box -->
+            <div
+              class="p-3.5 rounded-lg bg-slate-50 border border-slate-200/90 flex flex-col gap-1.5"
+            >
+              <span
+                class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider"
+              >
+                UPPC Registration Number
+              </span>
+              <div class="flex items-center justify-between gap-2">
+                <span
+                  class="font-mono text-base sm:text-lg font-bold text-teal-950 bg-white px-3 py-1 rounded border border-slate-300 tracking-wider"
+                >
+                  {{ pharmacist.registrationNumber }}
+                </span>
+                <span
+                  class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full border"
+                  [class.bg-emerald-100]="pharmacist.registrationStatus === 'Active'"
+                  [class.text-emerald-800]="pharmacist.registrationStatus === 'Active'"
+                  [class.border-emerald-300]="pharmacist.registrationStatus === 'Active'"
+                  [class.bg-amber-100]="pharmacist.registrationStatus === 'Renewal Pending'"
+                  [class.text-amber-800]="pharmacist.registrationStatus === 'Renewal Pending'"
+                  [class.border-amber-300]="pharmacist.registrationStatus === 'Renewal Pending'"
+                  [class.bg-rose-100]="pharmacist.registrationStatus === 'Expired'"
+                  [class.text-rose-800]="pharmacist.registrationStatus === 'Expired'"
+                  [class.border-rose-300]="pharmacist.registrationStatus === 'Expired'"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full"
+                    [class.bg-emerald-600]="pharmacist.registrationStatus === 'Active'"
+                    [class.bg-amber-600]="pharmacist.registrationStatus === 'Renewal Pending'"
+                    [class.bg-rose-600]="pharmacist.registrationStatus === 'Expired'"
+                  ></span>
+                  {{ pharmacist.registrationStatus }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Validity & Council Endorsement Info -->
+            <div
+              class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500"
+            >
+              <span>Valid Until:</span>
+              <span class="font-semibold text-slate-800 text-xs sm:text-sm">
+                {{ pharmacist.validUntil }}
+              </span>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+    </section>
+
+    <!-- 4. Footer Verification Note -->
+    <section
+      aria-label="Independent verification notice"
+      class="border border-slate-200 bg-white shadow-2xs rounded-xl p-4 sm:p-5 flex items-start gap-3"
+    >
+      <mat-icon
+        class="text-teal-700 text-xl! w-5! h-5! shrink-0 mt-0.5"
+        aria-hidden="true"
+        >verified</mat-icon
+      >
+      <p class="text-xs sm:text-sm text-slate-600 m-0 leading-relaxed">
+        Pharmacist registration details can be independently verified through
+        the official portal of the
+        <span class="font-semibold text-slate-900"
+          >Uttar Pradesh Pharmacy Council (UPPC)</span
+        >
+        under the provisions of Section 29 of the Pharmacy Act, 1948.
+      </p>
+    </section>
+  </main>
+
+  <!-- Bottom Statutory Footer -->
+  <footer class="bg-teal-950 text-slate-300 border-t border-teal-900 mt-auto px-4 py-6">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <mat-icon class="text-teal-400 text-base! w-4! h-4!" aria-hidden="true">policy</mat-icon>
+        <span>Mandatory Public Display under Rule 65 of the Drugs and Cosmetics Rules, 1945.</span>
+      </div>
+      <span>Uttar Pradesh Pharmacy Council (UPPC) &amp; UP FSDA</span>
+    </div>
+  </footer>
+</div>

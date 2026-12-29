@@ -1,0 +1,370 @@
+<div class="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans">
+  <!-- 1. Page Header / Top Bar -->
+  <header
+    class="bg-gradient-to-br from-teal-800 via-teal-700 to-cyan-900 text-white px-4 py-6 sm:py-8 shadow-md"
+  >
+    <div class="max-w-7xl mx-auto flex flex-col gap-4">
+      <!-- Navigation Row -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <a
+          routerLink="/"
+          aria-label="Return to Portal Home"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-teal-900/60 text-teal-100 hover:bg-teal-900/90 hover:text-white border border-teal-400/30 text-xs sm:text-sm font-semibold transition-colors min-h-[44px]"
+        >
+          <mat-icon class="text-base! w-4! h-4!" aria-hidden="true"
+            >arrow_back</mat-icon
+          >
+          Back to Portal Home
+        </a>
+
+        <!-- Hospital Pharmacy Mode Toggle -->
+        <div
+          class="flex items-center gap-2 bg-teal-950/60 border border-teal-400/30 rounded-xl px-3 py-1.5 text-xs sm:text-sm min-h-[44px]"
+        >
+          <mat-slide-toggle
+            [checked]="isHospitalPharmacy()"
+            (change)="toggleHospitalView($event.checked)"
+            color="primary"
+            aria-label="Toggle Hospital Pharmacy Pricing View to see MRP, PTR, and PTC"
+          >
+            <span class="font-medium text-teal-100">
+              Hospital Pricing View
+            </span>
+          </mat-slide-toggle>
+          @if (isHospitalPharmacy()) {
+            <span
+              class="hidden sm:inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/40"
+            >
+              MRP / PTR / PTC Active
+            </span>
+          }
+        </div>
+      </div>
+
+      <!-- Title & Compliance Badge -->
+      <div
+        class="flex flex-col md:flex-row md:items-end justify-between gap-4 mt-1"
+      >
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center gap-2">
+            <span
+              class="p-1.5 rounded-lg bg-teal-900/80 text-teal-200 border border-teal-400/30 flex items-center justify-center shrink-0"
+              aria-hidden="true"
+            >
+              <mat-icon class="text-xl! w-5! h-5!">inventory_2</mat-icon>
+            </span>
+            <span
+              class="text-xs uppercase tracking-wider font-semibold text-teal-200"
+            >
+              Mandatory Weekly Inventory Public Disclosure
+            </span>
+          </div>
+          <h1
+            class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight"
+          >
+            Medicine Stock Directory
+          </h1>
+          <p class="text-teal-100 text-xs sm:text-sm max-w-2xl font-medium m-0">
+            Real-time availability of verified formulations disclosed per UP FSDA
+            statutory guidelines and public health transparency norms.
+          </p>
+        </div>
+
+        <!-- Prominent Last Updated Compliance Badge -->
+        <div
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-950/70 text-emerald-200 border border-emerald-400/40 shadow-xs self-start md:self-auto min-h-[44px]"
+          aria-label="Last stock update timestamp"
+        >
+          <mat-icon class="text-emerald-400 text-lg! w-5! h-5!" aria-hidden="true"
+            >update</mat-icon
+          >
+          <div class="flex flex-col text-left">
+            <span
+              class="text-[10px] uppercase font-bold tracking-wider text-emerald-300"
+              >Inventory Status As Of</span
+            >
+            <span class="text-xs sm:text-sm font-bold text-white">
+              {{ lastUpdated() }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main
+    class="flex-1 max-w-7xl mx-auto w-full px-4 py-6 sm:py-8 flex flex-col gap-6"
+  >
+    <!-- 2. Search & Filter Controls Card -->
+    <mat-card
+      class="border border-slate-200 shadow-sm rounded-xl bg-white p-4 sm:p-5 flex flex-col gap-4"
+    >
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <!-- Search Input Field -->
+        <mat-form-field appearance="outline" class="w-full md:col-span-8 mb-[-1.25em]">
+          <mat-label>Search by Brand Name, Salt/Composition, or Manufacturer</mat-label>
+          <mat-icon matPrefix class="text-slate-400 mr-2" aria-hidden="true">search</mat-icon>
+          <input
+            matInput
+            type="text"
+            [value]="searchQuery()"
+            (input)="onSearchInput($event)"
+            placeholder="e.g., Dolo, Paracetamol, Cipla, Augmentin..."
+            aria-label="Search medicine inventory"
+          />
+          @if (searchQuery().length > 0) {
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              (click)="clearSearch()"
+              aria-label="Clear medicine search text"
+              class="min-w-[44px] min-h-[44px]"
+            >
+              <mat-icon aria-hidden="true">close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
+
+        <!-- Manufacturer Dropdown -->
+        <mat-form-field appearance="outline" class="w-full md:col-span-4 mb-[-1.25em]">
+          <mat-label>Filter by Manufacturer</mat-label>
+          <mat-select
+            [value]="selectedManufacturer()"
+            (selectionChange)="onManufacturerChange($event.value)"
+            aria-label="Filter medicine by manufacturer"
+          >
+            @for (mfg of manufacturers; track mfg) {
+              <mat-option [value]="mfg">
+                {{ mfg === 'All' ? 'All Manufacturers' : mfg }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <!-- Status Filter Chips and Item Counter -->
+      <div
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100"
+      >
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider mr-1">
+            Stock Status:
+          </span>
+          <mat-chip-listbox
+            [value]="selectedStatus()"
+            (change)="onStatusChange($event.value || 'All')"
+            aria-label="Filter stock by availability status"
+          >
+            @for (opt of statusFilterOptions; track opt) {
+              <mat-chip-option
+                [value]="opt"
+                [selected]="selectedStatus() === opt"
+                class="min-h-[36px]"
+              >
+                {{ opt }}
+              </mat-chip-option>
+            }
+          </mat-chip-listbox>
+        </div>
+
+        <!-- Count Indicator -->
+        <div class="text-xs sm:text-sm font-medium text-slate-600 shrink-0">
+          Showing
+          <span class="font-bold text-teal-900">{{ filteredCount() }}</span>
+          of
+          <span class="font-bold text-slate-900">{{ totalCount() }}</span>
+          medicines
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- 3. Searchable, Sortable, Paginated Table Container -->
+    <mat-card
+      class="border border-slate-200 shadow-sm rounded-xl bg-white overflow-hidden flex flex-col"
+    >
+      <div class="overflow-x-auto">
+        <table
+          mat-table
+          [dataSource]="dataSource"
+          matSort
+          matSortActive="brandName"
+          matSortDirection="asc"
+          class="w-full text-left"
+          aria-label="Public Medicine Stock Inventory Table"
+        >
+          <!-- Brand Name Column -->
+          <ng-container matColumnDef="brandName">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="font-bold text-slate-900">
+              Brand Name
+            </th>
+            <td mat-cell *matCellDef="let item" class="py-3 pr-4 font-bold text-teal-950">
+              {{ item.brandName }}
+            </td>
+          </ng-container>
+
+          <!-- Generic Name Column -->
+          <ng-container matColumnDef="genericName">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="font-bold text-slate-900">
+              Salt / Active Composition
+            </th>
+            <td mat-cell *matCellDef="let item" class="py-3 pr-4 text-xs sm:text-sm text-slate-600">
+              {{ item.genericName }}
+            </td>
+          </ng-container>
+
+          <!-- Manufacturer Column -->
+          <ng-container matColumnDef="manufacturer">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="font-bold text-slate-900">
+              Manufacturer
+            </th>
+            <td mat-cell *matCellDef="let item" class="py-3 pr-4 text-xs sm:text-sm text-slate-700">
+              {{ item.manufacturer }}
+            </td>
+          </ng-container>
+
+          <!-- Pack Size Column -->
+          <ng-container matColumnDef="packSize">
+            <th mat-header-cell *matHeaderCellDef class="font-bold text-slate-900">
+              Pack Size
+            </th>
+            <td mat-cell *matCellDef="let item" class="py-3 pr-4 text-xs text-slate-600 whitespace-nowrap">
+              {{ item.packSize }}
+            </td>
+          </ng-container>
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="font-bold text-slate-900">
+              Availability
+            </th>
+            <td mat-cell *matCellDef="let item" class="py-3 pr-4 whitespace-nowrap">
+              <span
+                class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border"
+                [class.bg-emerald-50]="item.status === 'In Stock'"
+                [class.text-emerald-800]="item.status === 'In Stock'"
+                [class.border-emerald-300]="item.status === 'In Stock'"
+                [class.bg-amber-50]="item.status === 'Low Stock'"
+                [class.text-amber-800]="item.status === 'Low Stock'"
+                [class.border-amber-300]="item.status === 'Low Stock'"
+                [class.bg-rose-50]="item.status === 'Out of Stock'"
+                [class.text-rose-800]="item.status === 'Out of Stock'"
+                [class.border-rose-300]="item.status === 'Out of Stock'"
+              >
+                <span
+                  class="w-1.5 h-1.5 rounded-full"
+                  [class.bg-emerald-600]="item.status === 'In Stock'"
+                  [class.bg-amber-500]="item.status === 'Low Stock'"
+                  [class.bg-rose-600]="item.status === 'Out of Stock'"
+                ></span>
+                {{ item.status }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- MRP Column (Hospital Mode) -->
+          <ng-container matColumnDef="mrp">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="font-bold text-slate-900 text-right">
+              MRP
+            </th>
+            <td mat-cell *matCellDef="let item" class="py-3 pr-4 text-right text-xs sm:text-sm font-semibold text-slate-800">
+              {{ item.mrp | currency:'INR':'symbol':'1.2-2' }}
+            </td>
+          </ng-container>
+
+          <!-- PTR Column (Hospital Mode) -->
+          <ng-container matColumnDef="ptr">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="font-bold text-slate-900 text-right">
+              PTR (Buying)
+            </th>
+            <td mat-cell *matCellDef="let item" class="py-3 pr-4 text-right text-xs sm:text-sm font-mono text-slate-600">
+              {{ item.ptr | currency:'INR':'symbol':'1.2-2' }}
+            </td>
+          </ng-container>
+
+          <!-- PTC Column (Hospital Mode) -->
+          <ng-container matColumnDef="ptc">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="font-bold text-slate-900 text-right">
+              PTC (Selling)
+            </th>
+            <td mat-cell *matCellDef="let item" class="py-3 pr-4 text-right text-xs sm:text-sm font-semibold text-teal-900">
+              {{ item.ptc | currency:'INR':'symbol':'1.2-2' }}
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns()" class="bg-slate-100/90 border-b border-slate-200"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns()"
+            class="border-b border-slate-100 hover:bg-teal-50/40 transition-colors"
+          ></tr>
+
+          <!-- Empty State Row -->
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell p-8 text-center" [attr.colspan]="displayedColumns().length">
+              <div class="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
+                <mat-icon class="text-4xl! w-10! h-10! text-slate-400" aria-hidden="true">search_off</mat-icon>
+                <p class="font-bold text-slate-800 text-base m-0">No medicines found</p>
+                <p class="text-xs text-slate-500 m-0 leading-relaxed">
+                  No medicine inventory records match your active search and filter options.
+                </p>
+                <button
+                  mat-stroked-button
+                  color="primary"
+                  type="button"
+                  (click)="resetAllFilters()"
+                  class="mt-2 min-h-[44px]"
+                >
+                  <mat-icon aria-hidden="true">restart_alt</mat-icon>
+                  Clear All Filters
+                </button>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Paginator -->
+      <mat-paginator
+        [pageSizeOptions]="[5, 10, 25]"
+        [pageSize]="10"
+        showFirstLastButtons
+        aria-label="Select page of medicine stock list"
+        class="border-t border-slate-200 bg-white"
+      ></mat-paginator>
+    </mat-card>
+
+    <!-- 4. Mandatory Disclosure Disclaimer Notice -->
+    <section
+      aria-label="Statutory stock disclosure notice"
+      class="border border-slate-200 bg-white shadow-2xs rounded-xl p-4 sm:p-5 flex items-start gap-3"
+    >
+      <mat-icon
+        class="text-teal-700 text-xl! w-5! h-5! shrink-0 mt-0.5"
+        aria-hidden="true"
+        >verified</mat-icon
+      >
+      <p class="text-xs sm:text-sm text-slate-600 m-0 leading-relaxed">
+        This Medicine Stock Directory is maintained for public transparency under UP FSDA periodic disclosure norms. Stock levels are updated periodically and are subject to real-time physical store dispensing. Pricing displayed in hospital mode adheres to NPPA (National Pharmaceutical Pricing Authority) DPCO ceiling orders.
+      </p>
+    </section>
+  </main>
+
+  <!-- Bottom Statutory Footer -->
+  <footer
+    class="bg-teal-950 text-slate-300 border-t border-teal-900 mt-auto px-4 py-6"
+  >
+    <div
+      class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400"
+    >
+      <div class="flex items-center gap-2">
+        <mat-icon class="text-teal-400 text-base! w-4! h-4!" aria-hidden="true"
+          >policy</mat-icon
+        >
+        <span>Public Disclosure Portal under UP FSDA Regulations</span>
+      </div>
+      <span>Pharmacy Directory &amp; Inventory Disclosure</span>
+    </div>
+  </footer>
+</div>

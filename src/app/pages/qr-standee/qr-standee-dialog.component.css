@@ -1,0 +1,52 @@
+:host {
+  display: block;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 15mm;
+  }
+
+  /* Hide everything on the page */
+  body * {
+    visibility: hidden;
+  }
+
+  /* Hide dialog backdrops, headers, action bars, and scroll controls */
+  .no-print,
+  .cdk-overlay-backdrop,
+  mat-dialog-actions,
+  button {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* Make printable card and its descendants visible */
+  #printable-standee,
+  #printable-standee * {
+    visibility: visible;
+  }
+
+  /* Position and center the card strictly on the printed A4 sheet */
+  #printable-standee {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 85%;
+    max-width: 500px;
+    margin: 0 auto !important;
+    box-shadow: none !important;
+    border: 2px solid #115e59 !important;
+    border-radius: 1.25rem !important;
+    background: #ffffff !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Ensure high contrast image output */
+  #printable-standee img {
+    display: block;
+  }
+}

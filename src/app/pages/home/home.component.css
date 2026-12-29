@@ -1,0 +1,11 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+/* Ensure mat-card elements reset native margins inside the grid */
+mat-card {
+  margin: 0;
+  box-sizing: border-box;
+  text-decoration: none;
+}

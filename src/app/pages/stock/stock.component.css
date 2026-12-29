@@ -1,0 +1,10 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+/* Keep table cell padding aligned with Angular Material styling */
+.mat-mdc-table .mat-mdc-header-cell,
+.mat-mdc-table .mat-mdc-cell {
+  letter-spacing: normal;
+}
